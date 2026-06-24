@@ -1,0 +1,20 @@
+apiVersion: batch/v1
+kind: Job
+metadata:
+  name: redis-ping
+spec:
+  template:
+    spec:
+      containers:
+        - name: redis-ping
+          image: redis:7-alpine
+          imagePullPolicy: IfNotPresent
+          command: ["sh", "-c", "redis-cli -h redis -p 6379 -a $REDIS_PASSWORD ping && echo 'Redis OK'"]
+          env:
+            - name: REDIS_PASSWORD
+              valueFrom:
+                secretKeyRef:
+                  name: redis-secret
+                  key: REDIS_PASSWORD
+      restartPolicy: Never
+  backoffLimit: 3

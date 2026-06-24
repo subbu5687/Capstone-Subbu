@@ -1,0 +1,40 @@
+apiVersion: apps/v1
+kind: DaemonSet
+metadata:
+  name: log-collector
+  labels:
+    app: log-collector
+spec:
+  selector:
+    matchLabels:
+      app: log-collector
+  template:
+    metadata:
+      labels:
+        app: log-collector
+    spec:
+      containers:
+        - name: log-collector
+          image: python:3.12-slim
+          imagePullPolicy: IfNotPresent
+          command:
+            - python
+            - -c
+            - |
+              import os, time, datetime
+              log_dir = '/var/log/containers'
+              while True:
+                  files = os.listdir(log_dir) if os.path.exists(log_dir) else []
+                  print(f"[{datetime.datetime.now()}] Node: {os.uname().nodename} | Log files: {len(files)}")
+                  time.sleep(60)
+          volumeMounts:
+            - name: varlog
+              mountPath: /var/log/containers
+              readOnly: true
+      volumes:
+        - name: varlog
+          hostPath:
+            path: /var/log/containers
+      tolerations:
+        - effect: NoSchedule
+          operator: Exists

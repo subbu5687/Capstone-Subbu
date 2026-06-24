@@ -1,0 +1,22 @@
+apiVersion: batch/v1
+kind: CronJob
+metadata:
+  name: web-healthcheck
+spec:
+  schedule: "*/5 * * * *"
+  jobTemplate:
+    spec:
+      template:
+        spec:
+          containers:
+            - name: healthcheck
+              image: python:3.12-slim
+              imagePullPolicy: IfNotPresent
+              command:
+                - python
+                - -c
+                - |
+                  import urllib.request, datetime
+                  res = urllib.request.urlopen('http://web:8080/health')
+                  print(f"[{datetime.datetime.now()}] status={res.status} body={res.read().decode()}")
+          restartPolicy: OnFailure
